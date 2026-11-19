@@ -123,6 +123,31 @@ class LeaderboardIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
+    void bulbaPivvot_keepsLongestTimeAndOrdersDescending() {
+        String ash = register("ash", "secret123");
+        String misty = register("misty", "secret123");
+
+        submit(ash, "bulbapivvot", 12_400);
+        submit(ash, "bulbapivvot", 8_200);  // хуже (меньше времени) — игнорируется
+        submit(ash, "bulbapivvot", 20_700); // лучше — заменяет
+        submit(misty, "bulbapivvot", 15_100);
+
+        given().header("Authorization", bearer(misty))
+                .when().get("/api/leaderboard/bulbapivvot")
+                .then().statusCode(200)
+                .body("entries.size()", equalTo(2))
+                .body("entries[0].login", equalTo("ash"))
+                .body("entries[0].value", equalTo(20_700))
+                .body("entries[0].rank", equalTo(1))
+                .body("entries[1].login", equalTo("misty"))
+                .body("entries[1].value", equalTo(15_100))
+                .body("entries[1].rank", equalTo(2))
+                .body("entries[1].you", equalTo(true))
+                .body("you.rank", equalTo(2))
+                .body("you.value", equalTo(15_100));
+    }
+
+    @Test
     void unknownGame_returns404() {
         String player = register("bob", "secret123");
 
