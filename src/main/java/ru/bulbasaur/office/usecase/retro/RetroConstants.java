@@ -19,9 +19,13 @@ public final class RetroConstants {
             RetroStickerEntity.BOARD_IMPROVE,
             RetroStickerEntity.BOARD_ACTIONS);
 
-    /** Совпадает со STICKER_EMOJIS в клиенте (src/ui/Retro.ts). */
+    /**
+     * Совпадает со STICKER_EMOJI_TITLES в клиенте (src/ui/Retro.ts).
+     * Ёлочка в меню клиента только 1 декабря — 15 января (Москва),
+     * сервер принимает её всегда, чтобы уже поставленную реакцию можно было снять.
+     */
     public static final Set<String> STICKER_EMOJIS = Set.of(
-            "👍", "❤️", "😂", "😢", "🔥", "🎉", "👏", "💯", "🌭", "🚀");
+            "👍", "❤️", "😂", "😢", "🔥", "🎉", "👏", "💯", "🌭", "🚀", "🤡", "🎄");
     public static final String MEME_EMOJI = "😂";
     public static final Set<String> MEME_MIME = Set.of("image/png", "image/jpeg", "image/webp", "image/gif");
 
