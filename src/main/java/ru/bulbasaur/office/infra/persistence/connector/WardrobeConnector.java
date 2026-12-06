@@ -109,6 +109,12 @@ public class WardrobeConnector implements WardrobeRepositoryPort {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<UUID> playerIdsEquippedWith(String itemCode) {
+        return equipped.findPlayerIdsByItemCode(itemCode);
+    }
+
+    @Override
     @Transactional
     public void grantDefaults(UUID playerId) {
         owned.insertIfAbsent(playerId, "top_hoodie_black");

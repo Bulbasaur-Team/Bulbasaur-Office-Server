@@ -134,3 +134,9 @@ databaseChangeLog:
   - include:
       file: changes/044-wardrobe-top-hoodie-branded.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/045-wardrobe-hat-ny-santa.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/046-gift-ny-santa-hat.yaml
+      relativeToChangelogFile: true

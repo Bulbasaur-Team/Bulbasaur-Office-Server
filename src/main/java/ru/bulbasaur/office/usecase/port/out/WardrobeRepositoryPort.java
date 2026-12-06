@@ -30,6 +30,9 @@ public interface WardrobeRepositoryPort {
 
     void equip(UUID playerId, WardrobeCategory category, String itemCode);
 
+    /** Игроки, у которых сейчас надет этот предмет. */
+    List<UUID> playerIdsEquippedWith(String itemCode);
+
     /** Выдать дефолтную одежду новому игроку. */
     void grantDefaults(UUID playerId);
 

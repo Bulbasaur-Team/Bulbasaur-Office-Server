@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 046-gift-ny-santa-hat
+      author: bulba
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO player_wardrobe (player_id, item_code, purchased_at)
+              SELECT id, 'hat_ny_santa', now() FROM players
+              ON CONFLICT DO NOTHING;
+              INSERT INTO player_equipped (player_id, category, item_code)
+              SELECT p.id, 'HAT', 'hat_ny_santa'
+              FROM players p
+              WHERE NOT EXISTS (
+                SELECT 1 FROM player_equipped e
+                WHERE e.player_id = p.id AND e.category = 'HAT'
+              );
+              UPDATE player_equipped
+              SET item_code = 'hat_ny_santa'
+              WHERE category = 'HAT' AND item_code IS NULL;

@@ -16,6 +16,9 @@ public interface PlayerEquippedJpaRepository extends JpaRepository<PlayerEquippe
 
     List<PlayerEquippedEntity> findByPlayerIdIn(Collection<UUID> playerIds);
 
+    @Query("select e.playerId from PlayerEquippedEntity e where e.itemCode = :itemCode")
+    List<UUID> findPlayerIdsByItemCode(@Param("itemCode") String itemCode);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
             insert into player_equipped (player_id, category, item_code)

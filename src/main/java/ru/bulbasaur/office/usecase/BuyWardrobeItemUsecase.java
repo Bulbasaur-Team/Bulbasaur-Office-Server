@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.bulbasaur.office.domain.model.BulbaCoinKind;
+import ru.bulbasaur.office.domain.model.NewYearSeason;
 import ru.bulbasaur.office.usecase.dto.WardrobeItemView;
 import ru.bulbasaur.office.usecase.port.out.PlayerRepositoryPort;
 import ru.bulbasaur.office.usecase.port.out.WardrobeRepositoryPort;
@@ -24,6 +25,9 @@ public class BuyWardrobeItemUsecase {
     public WardrobeItemView execute(UUID playerId, String itemCode) {
         WardrobeItemView item = wardrobe.findItem(itemCode, playerId)
                 .orElseThrow(() -> new IllegalArgumentException("Предмет не найден"));
+        if (NewYearSeason.isSantaHat(itemCode) && !NewYearSeason.activeNow()) {
+            throw new IllegalArgumentException("Новогодняя шапка доступна с 1 декабря по 15 января");
+        }
         if (!item.sellable() || item.price() <= 0) {
             throw new IllegalArgumentException("Этот предмет нельзя купить");
         }

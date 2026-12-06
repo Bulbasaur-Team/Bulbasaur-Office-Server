@@ -3,6 +3,7 @@ package ru.bulbasaur.office.usecase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.bulbasaur.office.domain.model.NewYearSeason;
 import ru.bulbasaur.office.domain.model.PlayerAppearance;
 import ru.bulbasaur.office.domain.model.WardrobeCategory;
 import ru.bulbasaur.office.usecase.dto.WardrobeItemView;
@@ -22,6 +23,9 @@ public class EquipWardrobeItemUsecase {
     public PlayerAppearance execute(UUID playerId, WardrobeCategory category, String itemCode) {
         PlayerAppearance current = wardrobe.appearanceOf(playerId);
         if (itemCode != null) {
+            if (NewYearSeason.isSantaHat(itemCode) && !NewYearSeason.activeNow()) {
+                throw new IllegalArgumentException("Новогодняя шапка доступна с 1 декабря по 15 января");
+            }
             WardrobeItemView item = wardrobe.findItem(itemCode, playerId)
                     .orElseThrow(() -> new IllegalArgumentException("Предмет не найден"));
             if (item.category() != category) {
