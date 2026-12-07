@@ -15,6 +15,7 @@ import ru.bulbasaur.office.infra.ws.PlacedItemRegistry;
 import ru.bulbasaur.office.infra.ws.PresenceRegistry;
 import ru.bulbasaur.office.infra.ws.PresenceState;
 import ru.bulbasaur.office.infra.ws.ProjectorRegistry;
+import ru.bulbasaur.office.infra.ws.SnowSplatRegistry;
 import ru.bulbasaur.office.infra.ws.WsMessenger;
 import ru.bulbasaur.office.infra.ws.dto.ChatMessage;
 import ru.bulbasaur.office.infra.ws.dto.ChatOut;
@@ -29,6 +30,7 @@ import ru.bulbasaur.office.infra.ws.dto.MovedOut;
 import ru.bulbasaur.office.infra.ws.dto.PlacedItemsOut;
 import ru.bulbasaur.office.infra.ws.dto.PlayerState;
 import ru.bulbasaur.office.infra.ws.dto.RoomMessage;
+import ru.bulbasaur.office.infra.ws.dto.SnowSplatsOut;
 import ru.bulbasaur.office.infra.ws.dto.SnapshotOut;
 import ru.bulbasaur.office.usecase.GetPlayerAppearanceUsecase;
 import ru.bulbasaur.office.usecase.GrantAchievementUsecase;
@@ -45,6 +47,7 @@ public class PresenceWsHandler {
     private final PresenceRegistry registry;
     private final ItemRegistry itemRegistry;
     private final PlacedItemRegistry placedItemRegistry;
+    private final SnowSplatRegistry snowSplats;
     private final ProjectorRegistry projectorRegistry;
     private final AirHockeyRegistry airHockeyRegistry;
     private final BulbaCatRegistry bulbaCatRegistry;
@@ -126,6 +129,7 @@ public class PresenceWsHandler {
             messenger.send(session, ItemsOut.of(items));
         }
         messenger.send(session, PlacedItemsOut.of(placedItemRegistry.snapshot(locationId)));
+        messenger.send(session, SnowSplatsOut.of(snowSplats.snapshot(locationId)));
         messenger.send(session, projectorRegistry.snapshot(locationId));
         if (AirHockeyTable.LOCATION_ID.equals(locationId)) {
             messenger.send(session, airHockeyRegistry.lobbyOut());

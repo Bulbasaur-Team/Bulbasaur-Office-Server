@@ -100,6 +100,11 @@ public class EventLogService {
                 "Бульбазавр " + login + " завершил квест «" + questTitle + "»");
     }
 
+    public void snowballHit(String attackerLogin, String targetLogin) {
+        log.append(INFO, "snowball-service",
+                "Бульбазавр " + attackerLogin + " попал снежком в бульбазавра " + targetLogin);
+    }
+
     /** Призы за закрытый сезон Bulba Jump — одна строка на принтер в дата-центре. */
     public void jumpSeasonRewarded(int seasonNumber, List<JumpSeasonPrizeLine> places) {
         if (places.isEmpty()) {

@@ -29,7 +29,7 @@ public class PresenceLifecycle {
     public void onDisconnect(WebSocketSession session) {
         var removed = registry.remove(session.getId());
         if (removed != null && removed.isPlaced()) {
-            if (removed.heldItemId() != null) {
+            if (removed.heldItemId() != null && !"snowball".equals(removed.heldItemType())) {
                 items.dropToFloor(removed, session.getId(),
                         removed.heldItemId(), removed.heldItemType(), removed.x(), removed.y());
             }

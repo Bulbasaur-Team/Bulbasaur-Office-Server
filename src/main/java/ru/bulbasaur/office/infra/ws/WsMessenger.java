@@ -6,9 +6,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import ru.bulbasaur.office.infra.ws.dto.PlayerState;
+import ru.bulbasaur.office.infra.ws.dto.SnowPatchDto;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Общая отправка WS-сообщений: сериализация JSON и рассылка по локации.
@@ -50,9 +52,14 @@ public class WsMessenger {
     }
 
     public PlayerState stateOf(PresenceState state) {
+        long now = System.currentTimeMillis();
+        List<SnowPatchDto> snow = state.snowPatches().stream()
+                .filter(patch -> now < patch.expiresAt())
+                .toList();
         return new PlayerState(
                 state.sessionId(), state.login(), state.appearance(),
                 state.x(), state.y(), state.facing(),
-                state.heldItemId(), state.heldItemType());
+                state.heldItemId(), state.heldItemType(),
+                snow);
     }
 }

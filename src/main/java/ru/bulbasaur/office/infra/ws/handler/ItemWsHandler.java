@@ -97,6 +97,9 @@ public class ItemWsHandler {
         if ("coffee".equals(msg.itemType())) {
             grantAchievement.execute(state.playerId(), Achievement.COFFEEMAN);
         }
+        if ("snowball".equals(msg.itemType())) {
+            state.grantFirstSnowball();
+        }
         messenger.broadcast(state.locationId(), session.getId(),
                 ItemHeldOut.of(session.getId(), msg.itemId(), msg.itemType()));
     }

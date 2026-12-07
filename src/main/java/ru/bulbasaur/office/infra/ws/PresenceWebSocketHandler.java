@@ -18,6 +18,9 @@ import ru.bulbasaur.office.infra.ws.dto.ItemGrabMessage;
 import ru.bulbasaur.office.infra.ws.dto.ItemKickMessage;
 import ru.bulbasaur.office.infra.ws.dto.ItemMoveMessage;
 import ru.bulbasaur.office.infra.ws.dto.ItemPlaceMessage;
+import ru.bulbasaur.office.infra.ws.dto.SnowballHitMessage;
+import ru.bulbasaur.office.infra.ws.dto.SnowballLandMessage;
+import ru.bulbasaur.office.infra.ws.dto.SnowballThrowMessage;
 import ru.bulbasaur.office.infra.ws.dto.JoinMessage;
 import ru.bulbasaur.office.infra.ws.dto.MoveMessage;
 import ru.bulbasaur.office.infra.ws.dto.PokerCreateMessage;
@@ -47,6 +50,7 @@ import ru.bulbasaur.office.infra.ws.handler.PresenceLifecycle;
 import ru.bulbasaur.office.infra.ws.handler.PresenceWsHandler;
 import ru.bulbasaur.office.infra.ws.handler.ProjectorWsHandler;
 import ru.bulbasaur.office.infra.ws.handler.RetroWsHandler;
+import ru.bulbasaur.office.infra.ws.handler.SnowballWsHandler;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -67,6 +71,7 @@ public class PresenceWebSocketHandler extends TextWebSocketHandler {
     private final PresenceLifecycle lifecycle;
     private final PresenceWsHandler presence;
     private final ItemWsHandler items;
+    private final SnowballWsHandler snowballs;
     private final PokerWsHandler poker;
     private final RetroWsHandler retro;
     private final ProjectorWsHandler projector;
@@ -98,6 +103,10 @@ public class PresenceWebSocketHandler extends TextWebSocketHandler {
                 case "itemDrop" -> items.onDrop(session, jsonMapper.treeToValue(node, ItemDropMessage.class));
                 case "itemPlace" -> items.onPlace(session, jsonMapper.treeToValue(node, ItemPlaceMessage.class));
                 case "itemGone" -> items.onGone(session, jsonMapper.treeToValue(node, ItemGoneMessage.class));
+                case "snowballThrow" -> snowballs.onThrow(session, jsonMapper.treeToValue(node, SnowballThrowMessage.class));
+                case "snowballTake" -> snowballs.onTake(session);
+                case "snowballLand" -> snowballs.onLand(session, jsonMapper.treeToValue(node, SnowballLandMessage.class));
+                case "snowballHit" -> snowballs.onHit(session, jsonMapper.treeToValue(node, SnowballHitMessage.class));
                 case "pokerList" -> poker.onList(session);
                 case "pokerCreate" -> poker.onCreate(session, jsonMapper.treeToValue(node, PokerCreateMessage.class));
                 case "pokerJoin" -> poker.onJoin(session, jsonMapper.treeToValue(node, PokerJoinMessage.class));

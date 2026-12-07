@@ -67,6 +67,10 @@ public class PresenceRegistry implements OnlinePlayersPort {
                 .toList();
     }
 
+    public List<PresenceState> allPlaced() {
+        return sessions.values().stream().filter(PresenceState::isPlaced).toList();
+    }
+
     /** Игроки в указанной локации (уже вошедшие), кроме одной сессии. */
     public List<PresenceState> othersInRoom(String locationId, String exceptSessionId) {
         return sessions.values().stream()
