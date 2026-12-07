@@ -100,6 +100,11 @@ public class EventLogService {
                 "Бульбазавр " + login + " завершил квест «" + questTitle + "»");
     }
 
+    public void newYearGiftClaimed(String login, String summary) {
+        log.append(INFO, "gift-service",
+                "Бульбазавр " + login + " забрал новогодний подарок: " + summary);
+    }
+
     public void snowballHit(String attackerLogin, String targetLogin) {
         log.append(INFO, "snowball-service",
                 "Бульбазавр " + attackerLogin + " попал снежком в бульбазавра " + targetLogin);

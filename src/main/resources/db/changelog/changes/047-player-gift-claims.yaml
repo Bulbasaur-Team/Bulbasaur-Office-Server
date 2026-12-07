@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 047-player-gift-claims
+      author: bulba
+      changes:
+        - createTable:
+            tableName: player_gift_claims
+            columns:
+              - column:
+                  name: player_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_player_gift_claims_player
+                    references: players(id)
+                    deleteCascade: true
+              - column:
+                  name: gift_code
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: claimed_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: player_gift_claims
+            columnNames: player_id, gift_code
+            constraintName: pk_player_gift_claims
