@@ -22,8 +22,8 @@ public record NewYearGift(
     public static final NewYearGift NY_2027 = new NewYearGift(
             "ny_2027",
             "С новым 2027 годом!",
-            //at(2026, 12, 31, 12, 0),
-             at(2026, 12, 8, 0, 0), // временная заглушка: коробка уже лежит под ёлкой
+            at(2026, 12, 31, 12, 0),
+            // at(2026, 12, 8, 0, 0), // временная заглушка: коробка уже лежит под ёлкой
             at(2027, 1, 16, 0, 0),
             List.of(
                     new GiftReward(GiftRewardKind.COINS, "coins", "20270 Bulba Coins", 20270),
