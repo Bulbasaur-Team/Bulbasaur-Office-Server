@@ -19,7 +19,7 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class JumpSeasonController {
 
-    private static final int LIMIT = 20;
+    private static final int LIMIT = 100;
 
     private final JumpSeasonUsecase seasons;
 

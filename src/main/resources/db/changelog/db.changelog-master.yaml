@@ -143,3 +143,12 @@ databaseChangeLog:
   - include:
       file: changes/047-player-gift-claims.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/048-wardrobe-top-ny-pajama.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/049-wardrobe-bottom-ny-pajama.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/050-wardrobe-ny-pajama-exclusive.yaml
+      relativeToChangelogFile: true

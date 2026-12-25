@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 050-wardrobe-ny-pajama-exclusive
+      author: bulba
+      changes:
+        - sql:
+            sql: >
+              UPDATE wardrobe_items
+              SET name = CASE code
+                    WHEN 'top_ny_pajama' THEN 'Новогодняя пижама (верх)'
+                    WHEN 'bottom_ny_pajama' THEN 'Новогодняя пижама (низ)'
+                  END,
+                  price = 0,
+                  sellable = false
+              WHERE code IN ('top_ny_pajama', 'bottom_ny_pajama');

@@ -42,6 +42,7 @@ public class WardrobeConnector implements WardrobeRepositoryPort {
                         .comparingLong(WardrobeItemEntity::getPrice)
                         .thenComparing(Comparator.comparingInt(WardrobeItemEntity::getSortOrder).reversed())
                         .thenComparing(WardrobeItemEntity::getCode))
+                .filter(item -> item.isSellable() || purchasedAt.containsKey(item.getCode()))
                 .map(item -> toView(item, purchasedAt, appearance))
                 .toList();
     }

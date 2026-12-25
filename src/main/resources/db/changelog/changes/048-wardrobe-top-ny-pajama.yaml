@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 048-wardrobe-top-ny-pajama
+      author: bulba
+      changes:
+        - sql:
+            sql: >
+              INSERT INTO wardrobe_items (code, category, name, price, sort_order, sellable)
+              VALUES ('top_ny_pajama', 'TOP', 'Новогодняя пижама (верх)', 0, 116, false)
+              ON CONFLICT DO NOTHING;
