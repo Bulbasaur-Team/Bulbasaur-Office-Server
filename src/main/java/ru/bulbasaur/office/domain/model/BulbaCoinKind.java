@@ -16,5 +16,6 @@ public enum BulbaCoinKind {
     QUEST_REWARD,
     PRESENTATION_CLAUDE,
     JUMP_SEASON,
+    JUMP_STYLE_BUY,
     NEW_YEAR_GIFT
 }

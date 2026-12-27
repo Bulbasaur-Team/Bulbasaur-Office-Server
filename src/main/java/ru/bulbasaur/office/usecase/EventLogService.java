@@ -70,6 +70,11 @@ public class EventLogService {
                         + " сыграли в аэрохоккей, счёт " + score + " " + outcome);
     }
 
+    public void jumpStyleBought(String login, String style, long price) {
+        log.append(INFO, "bulba-jump-service",
+                "Бульбазавр " + login + " купил стиль «" + style + "» для Bulba Jump за " + price + " BC");
+    }
+
     public void wardrobeItemBought(String login, String itemName, long price) {
         log.append(INFO, "wardrobe-service",
                 "Бульбазавр " + login + " купил «" + itemName + "» за " + price + " Bulba Coins");

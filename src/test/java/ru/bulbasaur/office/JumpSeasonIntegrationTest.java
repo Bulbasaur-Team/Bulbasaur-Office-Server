@@ -110,7 +110,7 @@ class JumpSeasonIntegrationTest extends BaseIntegrationTest {
                 .when().get("/api/jump-season")
                 .then().statusCode(200)
                 .body("number", equalTo(number))
-                .body("prizes", equalTo(List.of(10_000, 5_000, 3_000)))
+                .body("prizes", equalTo(List.of(20_000, 10_000, 5_000)))
                 .body("previousWinner.season", equalTo(0))
                 .body("previousWinner.login", equalTo("Sodnom"))
                 .body("previousWinner.value", equalTo(729_467))
@@ -159,9 +159,9 @@ class JumpSeasonIntegrationTest extends BaseIntegrationTest {
         Instant end = JumpSeasonCalendar.endOf(number);
         seasons.catchUp(end);
 
-        assertSeasonPrize("ash", number, 1, 10_000L);
-        assertSeasonPrize("misty", number, 2, 5_000L);
-        assertSeasonPrize("brock", number, 3, 3_000L);
+        assertSeasonPrize("ash", number, 1, 20_000L);
+        assertSeasonPrize("misty", number, 2, 10_000L);
+        assertSeasonPrize("brock", number, 3, 5_000L);
         long ashBalance = balance("ash");
         assertTrue(seasonRepository.findBySeasonNumber(number).orElseThrow().getAwardedAt() != null);
         assertTrue(seasonRepository.findBySeasonNumber(number + 1).isPresent());
@@ -174,15 +174,15 @@ class JumpSeasonIntegrationTest extends BaseIntegrationTest {
                 .toList();
         assertEquals(1, payouts.size());
         assertTrue(payouts.getFirst().contains("ash"));
-        assertTrue(payouts.getFirst().contains("10000 Bulba Coins"));
+        assertTrue(payouts.getFirst().contains("20000 Bulba Coins"));
         assertTrue(payouts.getFirst().contains("misty"));
-        assertTrue(payouts.getFirst().contains("5000 Bulba Coins"));
+        assertTrue(payouts.getFirst().contains("10000 Bulba Coins"));
         assertTrue(payouts.getFirst().contains("brock"));
-        assertTrue(payouts.getFirst().contains("3000 Bulba Coins"));
+        assertTrue(payouts.getFirst().contains("5000 Bulba Coins"));
 
         seasons.catchUp(end);
         assertEquals(ashBalance, balance("ash"));
-        assertSeasonPrize("ash", number, 1, 10_000L);
+        assertSeasonPrize("ash", number, 1, 20_000L);
         assertEquals(1, eventLogRepository.findAll().stream()
                 .filter(row -> row.getMessage().contains("Начислены Bulba Coins"))
                 .count());
@@ -209,8 +209,9 @@ class JumpSeasonIntegrationTest extends BaseIntegrationTest {
         Instant now = Instant.now();
         int number = JumpSeasonCalendar.numberAt(now);
         assumeTrue(number >= 1, "сезоны ещё не начались");
+        seasons.catchUp(now);
         JumpSeasonEntity current = seasonRepository.findBySeasonNumber(number).orElseThrow();
-        Instant earlyEnd = now.minus(Duration.ofMinutes(1));
+        Instant earlyEnd = Instant.ofEpochMilli(now.minus(Duration.ofMinutes(1)).toEpochMilli());
         assumeTrue(earlyEnd.isAfter(current.getStartsAt()), "окно сезона ещё не началось");
 
         String ash = register("ash", "secret123");
@@ -228,14 +229,14 @@ class JumpSeasonIntegrationTest extends BaseIntegrationTest {
         assertEquals(number, view.previousWinner().season());
         assertEquals("ash", view.previousWinner().login());
         assertEquals(42L, view.previousWinner().value());
-        assertSeasonPrize("ash", number, 1, 10_000L);
-        assertEquals(before + 10_000L, balance("ash"));
+        assertSeasonPrize("ash", number, 1, 20_000L);
+        assertEquals(before + 20_000L, balance("ash"));
         assertNull(view.me());
 
         seasons.record(ashId, 7, now);
         JumpSeasonView played = seasons.current(ashId, "ash", 20, now);
         assertEquals(7L, played.me().value());
-        assertEquals(before + 10_000L, balance("ash"));
+        assertEquals(before + 20_000L, balance("ash"));
     }
 
     @Test

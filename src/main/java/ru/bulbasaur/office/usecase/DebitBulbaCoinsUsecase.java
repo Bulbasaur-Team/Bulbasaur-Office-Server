@@ -16,7 +16,7 @@ public class DebitBulbaCoinsUsecase {
     private final BulbaCoinRepositoryPort coins;
 
     @Transactional
-    public void execute(UUID playerId, long amount, BulbaCoinKind kind, String ref, String title) {
+    public boolean execute(UUID playerId, long amount, BulbaCoinKind kind, String ref, String title) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Сумма списания должна быть положительной");
         }
@@ -24,10 +24,11 @@ public class DebitBulbaCoinsUsecase {
             throw new IllegalArgumentException("Недостаточно Bulba Coins");
         }
         if (!coins.insertLedger(playerId, -amount, kind, ref, title)) {
-            return; // уже списано
+            return false; // уже списано
         }
         if (!coins.subtractBalance(playerId, amount)) {
             throw new IllegalArgumentException("Недостаточно Bulba Coins");
         }
+        return true;
     }
 }

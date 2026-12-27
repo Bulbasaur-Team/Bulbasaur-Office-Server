@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 051-jump-style
+      author: bulba
+      changes:
+        - addColumn:
+            tableName: players
+            columns:
+              - column:
+                  name: jump_style
+                  type: varchar(32)
+                  defaultValue: "default"
+                  constraints:
+                    nullable: false

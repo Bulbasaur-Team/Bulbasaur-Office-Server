@@ -152,3 +152,6 @@ databaseChangeLog:
   - include:
       file: changes/050-wardrobe-ny-pajama-exclusive.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/051-jump-style.yaml
+      relativeToChangelogFile: true

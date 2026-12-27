@@ -17,7 +17,7 @@ public final class JumpSeasonCalendar {
 
     public static final ZoneId ZONE = ZoneId.of("Europe/Moscow");
     public static final Duration LENGTH = Duration.ofDays(28);
-    public static final List<Long> PRIZES = List.of(10_000L, 5_000L, 3_000L);
+    public static final List<Long> PRIZES = List.of(20_000L, 10_000L, 5_000L);
 
     /** Рекордсмен до сезонов: результат нигде не хранился, показываем как прошлого победителя. */
     public static final String LEGACY_WINNER_LOGIN = "Sodnom";
