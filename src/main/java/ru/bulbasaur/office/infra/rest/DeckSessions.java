@@ -1,0 +1,97 @@
+package ru.bulbasaur.office.infra.rest;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import ru.bulbasaur.office.infra.security.AuthPrincipal;
+import java.nio.charset.StandardCharsets;
+import java.security.*;
+import java.time.Instant;
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+public class DeckSessions {
+    private final JdbcTemplate db;
+    private final SecureRandom rng = new SecureRandom();
+    // Pending links live for three minutes on the single Office instance.
+    private final Map<String, Pending> pending = new HashMap<>();
+    private record Pending(String ticketHash, Instant expires, UUID owner) {}
+
+    private String secret(int length) {
+        byte[] bytes = new byte[length];
+        rng.nextBytes(bytes);
+        return HexFormat.of().formatHex(bytes);
+    }
+
+    private static String hash(String key) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(key.getBytes(StandardCharsets.US_ASCII)));
+        } catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+    }
+
+    private static String digest(String header) {
+        if (!header.matches("Bearer [0-9a-f]{64}")) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        return hash(header.substring(7));
+    }
+
+    private void prune() {
+        Instant now = Instant.now();
+        pending.values().removeIf(p -> !p.expires().isAfter(now));
+    }
+
+    public synchronized String start() {
+        prune();
+        if (pending.size() >= 512) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
+        String code;
+        do { code = secret(4).toUpperCase(Locale.ROOT); } while (pending.containsKey(code));
+        String ticket = secret(32);
+        pending.put(code, new Pending(hash(ticket), Instant.now().plusSeconds(180), null));
+        return code + ticket;
+    }
+
+    public synchronized void confirm(String code, UUID player) {
+        prune();
+        var p = pending.get(code);
+        if (p == null || p.owner() != null)
+            throw new ResponseStatusException(HttpStatus.GONE, "Код истёк или уже использован. Запроси новый на консоли.");
+        pending.put(code, new Pending(p.ticketHash(), p.expires(), player));
+    }
+
+    public synchronized String poll(String header) {
+        prune();
+        String ticket = digest(header);
+        var it = pending.values().iterator();
+        while (it.hasNext()) {
+            var p = it.next();
+            if (!ticket.equals(p.ticketHash())) continue;
+            if (p.owner() == null) return null;
+            String key = secret(32);
+            db.update("delete from deck_sessions where expires_at <= now()");
+            db.update("insert into deck_sessions (key_hash, player_id) values (?, ?)", hash(key), p.owner());
+            it.remove();
+            return key;
+        }
+        throw new ResponseStatusException(HttpStatus.GONE);
+    }
+
+    public AuthPrincipal player(String header) {
+        return db.query("""
+                select p.id, p.login from deck_sessions s join players p on p.id=s.player_id
+                where s.key_hash=? and s.expires_at > now()
+                """, (rs, row) -> new AuthPrincipal(rs.getObject(1,UUID.class), rs.getString(2)),
+                digest(header)).stream().findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
+
+    public void logout(String header) {
+        db.update("delete from deck_sessions where key_hash=?", digest(header));
+    }
+
+    public synchronized void revoke(UUID player) {
+        pending.values().removeIf(p -> player.equals(p.owner()));
+        db.update("delete from deck_sessions where player_id=?", player);
+    }
+}
