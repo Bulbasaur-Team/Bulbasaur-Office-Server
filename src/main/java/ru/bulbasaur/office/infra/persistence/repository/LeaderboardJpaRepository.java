@@ -52,7 +52,9 @@ public interface LeaderboardJpaRepository extends JpaRepository<LeaderboardEntry
             """)
     List<LeaderboardRowProjection> findRows(@Param("game") GameId game, Pageable pageable);
 
-    Optional<LeaderboardEntryEntity> findByPlayer_IdAndGame(UUID playerId, GameId game);
+    // Read the scalar after a native upsert, not an entity cached before the update.
+    @Query("select l.value from LeaderboardEntryEntity l where l.player.id=:player and l.game=:game")
+    Optional<Long> findValue(@Param("player") UUID playerId, @Param("game") GameId game);
 
     long countByGameAndValueGreaterThan(GameId game, long value);
 

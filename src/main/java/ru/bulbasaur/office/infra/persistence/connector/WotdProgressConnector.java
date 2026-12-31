@@ -27,6 +27,13 @@ public class WotdProgressConnector implements WotdProgressRepositoryPort {
     private static final String SEPARATOR = "\n";
 
     private final WotdProgressJpaRepository repository;
+    private final org.springframework.jdbc.core.JdbcTemplate db;
+
+    @Override
+    public void lockPlayer(UUID playerId) {
+        // A daily progress row may not exist yet. Serialize first guesses as well.
+        db.queryForObject("select id from players where id=? for update", UUID.class, playerId);
+    }
 
     @Override
     @Transactional(readOnly = true)

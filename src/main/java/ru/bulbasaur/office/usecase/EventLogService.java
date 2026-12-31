@@ -49,9 +49,9 @@ public class EventLogService {
                 source.actor(login) + " получил ачивку «" + achievement.title() + "»");
     }
 
-    public void wotdSolved(String login, GameId game, int attempts) {
+    public void wotdSolved(String login, GameId game, int attempts, Source source) {
         log.append(INFO, "wotd-service",
-                "Бульбазавр " + login + " отгадал слово дня в " + gameTitle(game)
+                source.actor(login) + " отгадал слово дня в " + gameTitle(game)
                         + " за " + attempts + " " + attemptsWord(attempts));
     }
 

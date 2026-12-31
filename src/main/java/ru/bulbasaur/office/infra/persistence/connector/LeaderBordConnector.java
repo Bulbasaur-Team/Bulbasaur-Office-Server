@@ -8,7 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.bulbasaur.office.domain.model.Direction;
 import ru.bulbasaur.office.domain.model.GameId;
 import ru.bulbasaur.office.domain.model.LeaderboardRow;
-import ru.bulbasaur.office.infra.persistence.entity.LeaderboardEntryEntity;
 import ru.bulbasaur.office.infra.persistence.repository.LeaderboardJpaRepository;
 import ru.bulbasaur.office.usecase.port.out.LeaderboardRepositoryPort;
 
@@ -46,7 +45,7 @@ public class LeaderBordConnector implements LeaderboardRepositoryPort {
     @Override
     @Transactional(readOnly = true)
     public Optional<Long> valueOf(UUID playerId, GameId game) {
-        return repository.findByPlayer_IdAndGame(playerId, game).map(LeaderboardEntryEntity::getValue);
+        return repository.findValue(playerId, game);
     }
 
     @Override

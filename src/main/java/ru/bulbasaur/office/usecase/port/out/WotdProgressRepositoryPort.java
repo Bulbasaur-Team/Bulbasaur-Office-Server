@@ -12,6 +12,8 @@ import java.util.UUID;
 
 public interface WotdProgressRepositoryPort {
 
+    void lockPlayer(UUID playerId);
+
     Optional<WotdProgressView> findPlayerProgress(UUID playerId, GameId game, LocalDate day);
 
     void upsertPlayerProgress(WotdProgressUpsert upsert);

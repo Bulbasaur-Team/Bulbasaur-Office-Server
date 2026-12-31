@@ -30,6 +30,11 @@ public class SubmitScoreUsecase {
     }
 
     public LeaderboardView execute(UUID playerId, String login, GameId game, long value, int limit, EventLogService.Source source) {
+        return execute(playerId, login, game, value, limit, source, Instant.now());
+    }
+
+    public LeaderboardView execute(UUID playerId, String login, GameId game, long value, int limit,
+                                   EventLogService.Source source, Instant playedAt) {
         Integer previousRank = leaderboard.valueOf(playerId, game)
                 .map(v -> (int) leaderboard.betterCount(game, v, game.direction()) + 1)
                 .orElse(null);
@@ -37,7 +42,7 @@ public class SubmitScoreUsecase {
         leaderboard.submit(playerId, game, value, game.direction(), game.accumulate());
         if (game == GameId.BULBA_JUMP) {
             // Сезонный рекорд живёт отдельно: в зачёт идёт попытка внутри окна, даже если вечный рекорд выше.
-            jumpSeasons.record(playerId, value, Instant.now());
+            jumpSeasons.record(playerId, value, Instant.now(), playedAt);
         }
         if (game == GameId.BULBA_GUESS && value == 1) {
             credit.execute(playerId, GUESS_WIN_REWARD, BulbaCoinKind.GUESS_WIN,

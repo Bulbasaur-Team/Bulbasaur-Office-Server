@@ -69,8 +69,14 @@ public class JumpSeasonUsecase {
     /** Записать результат, если момент попадает в открытый сезон. Худший повтор не затирает рекорд. */
     @Transactional
     public void record(UUID playerId, long value, Instant now) {
+        record(playerId, value, now, now);
+    }
+
+    @Transactional
+    public void record(UUID playerId, long value, Instant now, Instant playedAt) {
         JumpSeason season = catchUp(now);
-        if (!season.contains(now)) {
+        // Unknown or closed-season plays still count towards the lifetime board.
+        if (!season.contains(now) || !season.contains(playedAt)) {
             return;
         }
         seasons.upsertScore(season.id(), playerId, value);

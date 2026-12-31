@@ -25,13 +25,13 @@ class LeaderboardIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
-    void bulbaWordle_keepsBestScore_andOrdersDescending() {
+    void bulbaWordle_accumulatesWins_andOrdersDescending() {
         String ash = register("ash", "secret123");
         String misty = register("misty", "secret123");
 
         submit(ash, "bulbawordle", 5);
-        submit(ash, "bulbawordle", 3);  // хуже (меньше слов) — игнорируется
-        submit(ash, "bulbawordle", 9);  // лучше — заменяет
+        submit(ash, "bulbawordle", 3);
+        submit(ash, "bulbawordle", 9);
         submit(misty, "bulbawordle", 8);
 
         // От имени misty: топ по убыванию, своя строка помечена you=true.
@@ -40,7 +40,7 @@ class LeaderboardIntegrationTest extends BaseIntegrationTest {
                 .then().statusCode(200)
                 .body("entries.size()", equalTo(2))
                 .body("entries[0].login", equalTo("ash"))
-                .body("entries[0].value", equalTo(9))
+                .body("entries[0].value", equalTo(17))
                 .body("entries[0].rank", equalTo(1))
                 .body("entries[0].you", equalTo(false))
                 .body("entries[1].login", equalTo("misty"))
