@@ -124,4 +124,24 @@ class DeckIntegrationTest extends BaseIntegrationTest {
         assertTrue(lines.contains(actor+" сыграл в игру Bulba Jump с результатом 222 очка"));
         assertTrue(lines.stream().noneMatch(s -> s.contains(key)));
     }
+
+    @Test
+    void arcade_scores_login_and_separate_jump_record() {
+        String login = "Игрок"+System.nanoTime();
+        String token = given().contentType(ContentType.JSON)
+            .body(java.util.Map.of("login",login,"password","secret123"))
+            .post("/api/auth/register").then().statusCode(200).extract().path("token");
+        var deck = given().auth().oauth2(link(token)).contentType(ContentType.TEXT);
+        deck.body("14567").post(DECK+"score/bulbapivvot").then().statusCode(200);
+        deck.body("20").post(DECK+"score/bulbapacker").then().statusCode(200);
+        deck.body("2").post(DECK+"score/bulbawordle").then().statusCode(400);
+        deck.body("1").post(DECK+"score/bulbawordle").then().statusCode(200);
+        deck.body("1").post(DECK+"score/bulbawordle").then().statusCode(200);
+        deck.body("1").post(DECK+"score/bulbaguess").then().statusCode(400);
+        var sync = deck.post(DECK+"sync").then().statusCode(200).extract();
+        assertEquals("14567,2,20", sync.header("X-Deck-Scores"));
+        assertEquals(login,new String(java.util.HexFormat.of().parseHex(sync.header("X-Deck-Login")),
+                java.nio.charset.StandardCharsets.UTF_8));
+        assertEquals(0,ByteBuffer.wrap(sync.asByteArray()).order(ByteOrder.LITTLE_ENDIAN).getInt(8));
+    }
 }
