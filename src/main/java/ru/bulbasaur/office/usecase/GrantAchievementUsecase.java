@@ -22,13 +22,17 @@ public class GrantAchievementUsecase {
     private final EventLogService eventLog;
 
     public void execute(UUID playerId, Achievement achievement) {
+        execute(playerId, achievement, EventLogService.Source.OFFICE);
+    }
+
+    public void execute(UUID playerId, Achievement achievement, EventLogService.Source source) {
         if (achievements.grant(playerId, achievement)) {
             credit.execute(playerId, 1000, BulbaCoinKind.ACHIEVEMENT,
                     "achievement:" + achievement.code(),
                     "Ачивка «" + achievement.title() + "»");
             notifier.notifyGranted(playerId, achievement);
             players.findById(playerId)
-                    .ifPresent(player -> eventLog.achievementGranted(player.login(), achievement));
+                    .ifPresent(player -> eventLog.achievementGranted(player.login(), achievement, source));
         }
     }
 }

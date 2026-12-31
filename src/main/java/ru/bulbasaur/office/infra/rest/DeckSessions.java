@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+import ru.bulbasaur.office.usecase.EventLogService;
 import org.springframework.web.server.ResponseStatusException;
 import ru.bulbasaur.office.infra.security.AuthPrincipal;
 import java.nio.charset.StandardCharsets;
@@ -15,6 +17,8 @@ import java.util.*;
 @RequiredArgsConstructor
 public class DeckSessions {
     private final JdbcTemplate db;
+    private final TransactionTemplate transactions;
+    private final EventLogService events;
     private final SecureRandom rng = new SecureRandom();
     // Pending links live for three minutes on the single Office instance.
     private final Map<String, Pending> pending = new HashMap<>();
@@ -70,8 +74,15 @@ public class DeckSessions {
             if (!ticket.equals(p.ticketHash())) continue;
             if (p.owner() == null) return null;
             String key = secret(32);
-            db.update("delete from deck_sessions where expires_at <= now()");
-            db.update("insert into deck_sessions (key_hash, player_id) values (?, ?)", hash(key), p.owner());
+            // Commit the session and its event before consuming the single-use ticket.
+            transactions.executeWithoutResult(tx -> {
+                db.update("delete from deck_sessions where expires_at <= now()");
+                String model = db.queryForObject("""
+                        insert into deck_sessions (key_hash, player_id) values (?, ?) returning model
+                        """, String.class, hash(key), p.owner());
+                String login = db.queryForObject("select login from players where id=?", String.class, p.owner());
+                events.deckLinked(login, model);
+            });
             it.remove();
             return key;
         }
@@ -87,7 +98,7 @@ public class DeckSessions {
     }
 
     public void logout(String header) {
-        db.update("delete from deck_sessions where key_hash=?", digest(header));
+        unlink("s.key_hash=?", EventLogService.Source.DECK, digest(header));
     }
 
     public record Device(UUID id, String model, Instant linkedAt) {}
@@ -108,11 +119,23 @@ public class DeckSessions {
     }
 
     public void revokeDevice(UUID player, UUID device) {
-        db.update("delete from deck_sessions where player_id=? and device_id=?", player, device);
+        unlink("s.player_id=? and s.device_id=?", EventLogService.Source.OFFICE, player, device);
     }
 
     public synchronized void revoke(UUID player) {
+        unlink("s.player_id=?", EventLogService.Source.OFFICE, player);
         pending.values().removeIf(p -> player.equals(p.owner()));
-        db.update("delete from deck_sessions where player_id=?", player);
+    }
+
+    // Only rows actually removed produce events, including when a device retries logout.
+    private void unlink(String predicate, EventLogService.Source source, Object... args) {
+        transactions.executeWithoutResult(tx -> {
+            var removed = db.query("""
+                    delete from deck_sessions s using players p
+                    where p.id=s.player_id and s.expires_at > now() and %s
+                    returning p.login, s.model
+                    """.formatted(predicate), (rs, row) -> Map.entry(rs.getString(1), rs.getString(2)), args);
+            removed.forEach(device -> events.deckUnlinked(device.getKey(), device.getValue(), source));
+        });
     }
 }

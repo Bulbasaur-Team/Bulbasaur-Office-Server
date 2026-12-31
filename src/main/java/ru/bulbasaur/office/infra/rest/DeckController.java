@@ -67,7 +67,7 @@ public class DeckController {
     public String score(@RequestHeader("Authorization") String header, @RequestBody String value) {
         var player = sessions.player(header);
         if (!value.matches("[0-9]{1,9}")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        submit.execute(player.id(), player.login(), GameId.BULBA_JUMP, Long.parseLong(value), 5);
+        submit.execute(player.id(), player.login(), GameId.BULBA_JUMP, Long.parseLong(value), 5, EventLogService.Source.DECK);
         return "OK";
     }
 

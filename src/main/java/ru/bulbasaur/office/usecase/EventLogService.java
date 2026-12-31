@@ -24,13 +24,29 @@ public class EventLogService {
 
     private final EventLogPort log;
 
+    public enum Source {
+        OFFICE, DECK;
+
+        String actor(String login) {
+            return "Бульбазавр " + login + (this == DECK ? " (используя Bulba Deck)" : "");
+        }
+    }
+
+    public void deckLinked(String login, String model) {
+        log.append(INFO, "bulba-deck-service", Source.DECK.actor(login) + " привязал " + model);
+    }
+
+    public void deckUnlinked(String login, String model, Source source) {
+        log.append(INFO, "bulba-deck-service", source.actor(login) + " отвязал " + model);
+    }
+
     public void playerRegistered(String login) {
         log.append(INFO, "registration-service", "Зарегистрировался новый Бульбазавр: " + login);
     }
 
-    public void achievementGranted(String login, Achievement achievement) {
+    public void achievementGranted(String login, Achievement achievement, Source source) {
         log.append(INFO, "achievement-service",
-                "Бульбазавр " + login + " получил ачивку «" + achievement.title() + "»");
+                source.actor(login) + " получил ачивку «" + achievement.title() + "»");
     }
 
     public void wotdSolved(String login, GameId game, int attempts) {
@@ -44,15 +60,15 @@ public class EventLogService {
                 "Бульбазавр " + login + " сменил роль, теперь он " + roleTitle(role));
     }
 
-    public void leaderboardEntry(String login, GameId game, int position, long value) {
+    public void leaderboardEntry(String login, GameId game, int position, long value, Source source) {
         log.append(INFO, "leaderboard-service",
-                "Бульбазавр " + login + " сыграл в игру " + gameTitle(game)
+                source.actor(login) + " сыграл в игру " + gameTitle(game)
                         + " и попал в лидерборд на " + position + " место с результатом " + result(game, value));
     }
 
-    public void gamePlayed(String login, GameId game, long value) {
+    public void gamePlayed(String login, GameId game, long value, Source source) {
         log.append(INFO, "leaderboard-service",
-                "Бульбазавр " + login + " сыграл в игру " + gameTitle(game)
+                source.actor(login) + " сыграл в игру " + gameTitle(game)
                         + " с результатом " + result(game, value));
     }
 

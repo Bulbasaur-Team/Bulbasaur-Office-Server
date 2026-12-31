@@ -84,4 +84,44 @@ class DeckIntegrationTest extends BaseIntegrationTest {
                 java.util.UUID.fromString(list.getString("devices[1].id")));
         assertTrue(given().auth().oauth2(me).get(path).jsonPath().getList("devices").isEmpty());
     }
+
+    @Test
+    void logs_distinguish_deck_and_browser_and_only_record_real_links(
+            @org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.JdbcTemplate db) {
+        String login = "deck"+System.nanoTime();
+        String token = given().contentType(ContentType.JSON)
+                .body(java.util.Map.of("login",login,"password","secret123"))
+                .post("/api/auth/register").then().statusCode(200).extract().path("token");
+        String key = link(token);
+        var console = given().auth().oauth2(key).contentType(ContentType.TEXT);
+        console.body("12345").post(DECK+"score").then().statusCode(200);
+        console.body("111").post(DECK+"score").then().statusCode(200);
+        given().auth().oauth2(token).contentType(ContentType.JSON).body("{\"value\":222}")
+                .post("/api/leaderboard/bulbajump").then().statusCode(200);
+        console.post(DECK+"logout").then().statusCode(200);
+        console.post(DECK+"logout").then().statusCode(200);
+
+        link(token);
+        var web = given().auth().oauth2(token);
+        String path = "/api/deck/devices";
+        String id = web.get(path).jsonPath().getString("devices[0].id");
+        given().auth().oauth2(registerPlayer()).delete(path+"/"+id).then().statusCode(204);
+        web.delete(path+"/"+id).then().statusCode(204);
+        web.delete(path+"/"+id).then().statusCode(204);
+        link(token);
+        link(token);
+        web.post("/api/deck/revoke").then().statusCode(204);
+        web.post("/api/deck/revoke").then().statusCode(204);
+
+        String actor = "Бульбазавр "+login;
+        String deck = actor+" (используя Bulba Deck)";
+        var lines = db.queryForList("select message from event_log where message like ?", String.class, actor+" %");
+        assertEquals(4, java.util.Collections.frequency(lines, deck+" привязал Bulba Deck nano"));
+        assertEquals(1, java.util.Collections.frequency(lines, deck+" отвязал Bulba Deck nano"));
+        assertEquals(3, java.util.Collections.frequency(lines, actor+" отвязал Bulba Deck nano"));
+        assertTrue(lines.stream().anyMatch(s -> s.startsWith(deck+" получил ачивку")));
+        assertEquals(2, lines.stream().filter(s -> s.startsWith(deck+" сыграл в игру Bulba Jump")).count());
+        assertTrue(lines.contains(actor+" сыграл в игру Bulba Jump с результатом 222 очка"));
+        assertTrue(lines.stream().noneMatch(s -> s.contains(key)));
+    }
 }

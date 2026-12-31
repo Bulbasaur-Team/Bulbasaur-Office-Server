@@ -53,6 +53,10 @@ public class RecheckAchievementsUsecase {
     private final GrantAchievementUsecase grant;
 
     public void execute(UUID playerId) {
+        execute(playerId, EventLogService.Source.OFFICE);
+    }
+
+    public void execute(UUID playerId, EventLogService.Source source) {
         Set<Achievement> owned = achievements.findOwned(playerId);
         for (Achievement achievement : Achievement.values()) {
             if (owned.contains(achievement) || EVENT_DRIVEN.contains(achievement)) {
@@ -60,7 +64,7 @@ public class RecheckAchievementsUsecase {
             }
             try {
                 if (isMet(playerId, achievement)) {
-                    grant.execute(playerId, achievement);
+                    grant.execute(playerId, achievement, source);
                 }
             } catch (Exception e) {
                 log.error("не удалось проверить ачивку {} игрока {}", achievement, playerId, e);

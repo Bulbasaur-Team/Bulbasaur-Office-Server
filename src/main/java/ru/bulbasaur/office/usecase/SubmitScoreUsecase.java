@@ -26,6 +26,10 @@ public class SubmitScoreUsecase {
     private final JumpSeasonUsecase jumpSeasons;
 
     public LeaderboardView execute(UUID playerId, String login, GameId game, long value, int limit) {
+        return execute(playerId, login, game, value, limit, EventLogService.Source.OFFICE);
+    }
+
+    public LeaderboardView execute(UUID playerId, String login, GameId game, long value, int limit, EventLogService.Source source) {
         Integer previousRank = leaderboard.valueOf(playerId, game)
                 .map(v -> (int) leaderboard.betterCount(game, v, game.direction()) + 1)
                 .orElse(null);
@@ -40,16 +44,18 @@ public class SubmitScoreUsecase {
                     "guess:win:" + UUID.randomUUID(),
                     "Bulba Guess: победа");
         }
-        recheckAchievements.execute(playerId);
+        recheckAchievements.execute(playerId, source);
         LeaderboardView view = getLeaderboard.execute(game, playerId, login, limit);
-        // Логируем, только если игрок реально попал в видимый топ.
+        // Для консоли фиксируем и попытки за пределами видимого топа.
         if (view.me() != null && view.me().rank() <= view.top().size()) {
             int rank = view.me().rank();
             if (previousRank == null || previousRank != rank) {
-                eventLog.leaderboardEntry(login, game, rank, view.me().value());
+                eventLog.leaderboardEntry(login, game, rank, view.me().value(), source);
             } else {
-                eventLog.gamePlayed(login, game, value);
+                eventLog.gamePlayed(login, game, value, source);
             }
+        } else if (source == EventLogService.Source.DECK) {
+            eventLog.gamePlayed(login, game, value, source);
         }
         return view;
     }
