@@ -43,10 +43,11 @@ public class DeckController {
     }
 
     @PostMapping(value="/auth/deck/sync", produces=MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public ResponseEntity<byte[]> sync(@RequestHeader("Authorization") String header) {
+    public ResponseEntity<byte[]> sync(@RequestHeader("Authorization") String header,
+            @RequestHeader(value="X-Deck-Portrait", defaultValue="") String portrait) {
         var id = sessions.player(header).id();
         var data = wardrobe.encode(catalog.execute(id), styles.settings(id).selected(),
-                board.valueOf(id, GameId.BULBA_JUMP).orElse(0L));
+                board.valueOf(id, GameId.BULBA_JUMP).orElse(0L), "72x90".equals(portrait));
         return ResponseEntity.ok().contentLength(data.length).body(data);
     }
 
