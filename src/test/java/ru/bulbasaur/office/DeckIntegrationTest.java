@@ -43,4 +43,45 @@ class DeckIntegrationTest extends BaseIntegrationTest {
         user.post("/api/deck/revoke").then().statusCode(204);
         deck.post(DECK+"sync").then().statusCode(401);
     }
+
+    private String registerPlayer() {
+        return given().contentType(ContentType.JSON)
+            .body(java.util.Map.of("login","deck"+System.nanoTime(),"password","secret123"))
+            .post("/api/auth/register").then().statusCode(200).extract().path("token");
+    }
+
+    private String link(String token) {
+        String pair = given().post(DECK+"start").then().statusCode(200).extract().asString();
+        given().auth().oauth2(token).contentType(ContentType.JSON)
+            .body(java.util.Map.of("code",pair.substring(0,8))).post("/api/deck/confirm").then().statusCode(204);
+        assertTrue(given().auth().oauth2(token).get("/api/deck/devices").jsonPath().getBoolean("pending"));
+        return given().auth().oauth2(pair.substring(8)).post(DECK+"poll").then().statusCode(200).extract().asString();
+    }
+
+    @Test
+    void list_and_unlink_only_own_active_devices(@org.springframework.beans.factory.annotation.Autowired
+            org.springframework.jdbc.core.JdbcTemplate db) {
+        String path = "/api/deck/devices";
+        String me = registerPlayer(), other = registerPlayer();
+        String first = link(me), second = link(me);
+        given().get(path).then().statusCode(403);
+        given().auth().oauth2(first).get(path).then().statusCode(403);
+        var list = given().auth().oauth2(me).get(path).then().statusCode(200).extract().jsonPath();
+        assertFalse(list.getBoolean("pending"));
+        assertEquals(2,list.getList("devices").size());
+        assertEquals(java.util.Set.of("id","model","linkedAt"),list.getMap("devices[0]").keySet());
+        assertEquals("Bulba Deck nano",list.getString("devices[0].model"));
+        java.time.Instant.parse(list.getString("devices[0].linkedAt"));
+        String id = list.getString("devices[0].id");
+        assertTrue(given().auth().oauth2(other).get(path).jsonPath().getList("devices").isEmpty());
+        given().auth().oauth2(other).delete(path+"/"+id).then().statusCode(204);
+        given().auth().oauth2(second).post(DECK+"sync").then().statusCode(200);
+        given().auth().oauth2(me).delete(path+"/"+id).then().statusCode(204);
+        given().auth().oauth2(second).post(DECK+"sync").then().statusCode(401);
+        given().auth().oauth2(first).post(DECK+"sync").then().statusCode(200);
+        assertEquals(1,given().auth().oauth2(me).get(path).jsonPath().getList("devices").size());
+        db.update("update deck_sessions set expires_at=now() where device_id=?",
+                java.util.UUID.fromString(list.getString("devices[1].id")));
+        assertTrue(given().auth().oauth2(me).get(path).jsonPath().getList("devices").isEmpty());
+    }
 }

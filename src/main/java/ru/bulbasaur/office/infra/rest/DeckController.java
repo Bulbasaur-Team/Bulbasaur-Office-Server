@@ -32,6 +32,18 @@ public class DeckController {
         sessions.confirm(request.code(), player.id());
     }
 
+    @GetMapping("/deck/devices")
+    public ResponseEntity<DeckSessions.Devices> devices(@AuthenticationPrincipal AuthPrincipal player) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(sessions.devices(player.id()));
+    }
+
+    @DeleteMapping("/deck/devices/{deviceId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void revokeDevice(@AuthenticationPrincipal AuthPrincipal player,
+                             @PathVariable("deviceId") java.util.UUID deviceId) {
+        sessions.revokeDevice(player.id(), deviceId);
+    }
+
     @PostMapping("/deck/revoke")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revoke(@AuthenticationPrincipal AuthPrincipal player) { sessions.revoke(player.id()); }

@@ -90,6 +90,27 @@ public class DeckSessions {
         db.update("delete from deck_sessions where key_hash=?", digest(header));
     }
 
+    public record Device(UUID id, String model, Instant linkedAt) {}
+    public record Devices(List<Device> devices, boolean pending) {}
+
+    public Devices devices(UUID player) {
+        boolean waiting;
+        synchronized (this) {
+            prune();
+            waiting = pending.values().stream().anyMatch(p -> player.equals(p.owner()));
+        }
+        var rows = db.query("""
+                select device_id, model, linked_at from deck_sessions
+                where player_id=? and expires_at > now() order by linked_at desc, device_id
+                """, (rs, row) -> new Device(rs.getObject(1, UUID.class), rs.getString(2),
+                        rs.getTimestamp(3).toInstant()), player);
+        return new Devices(rows, waiting);
+    }
+
+    public void revokeDevice(UUID player, UUID device) {
+        db.update("delete from deck_sessions where player_id=? and device_id=?", player, device);
+    }
+
     public synchronized void revoke(UUID player) {
         pending.values().removeIf(p -> player.equals(p.owner()));
         db.update("delete from deck_sessions where player_id=?", player);

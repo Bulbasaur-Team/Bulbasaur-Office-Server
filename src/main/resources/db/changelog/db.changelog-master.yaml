@@ -158,3 +158,6 @@ databaseChangeLog:
   - include:
       file: changes/052-deck.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/053-deck-devices.sql
+      relativeToChangelogFile: true
